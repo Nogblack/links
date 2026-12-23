@@ -85,3 +85,271 @@
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 }
+
+@property --gamer-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes gamer-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gamer-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes gamer-shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+@keyframes gamer-spin-transform {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes gamer-avatar-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 18px rgba(139, 92, 246, 0.55),
+      0 0 34px rgba(217, 70, 239, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 28px rgba(139, 92, 246, 0.95),
+      0 0 54px rgba(34, 211, 238, 0.55);
+  }
+}
+
+@keyframes gamer-float-particle {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.7);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(-105vh) translateX(28px) scale(1.25);
+    opacity: 0;
+  }
+}
+
+@keyframes gamer-scanline {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(360%);
+  }
+}
+
+@keyframes gamer-ripple {
+  from {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.55;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes gamer-glitch-1 {
+  0%,
+  100% {
+    clip-path: inset(0 0 85% 0);
+    transform: translate(-2px, 0);
+  }
+  33% {
+    clip-path: inset(35% 0 42% 0);
+    transform: translate(2px, 0);
+  }
+  66% {
+    clip-path: inset(68% 0 12% 0);
+    transform: translate(-1px, 0);
+  }
+}
+
+@keyframes gamer-glitch-2 {
+  0%,
+  100% {
+    clip-path: inset(70% 0 5% 0);
+    transform: translate(2px, 0);
+  }
+  50% {
+    clip-path: inset(15% 0 60% 0);
+    transform: translate(-2px, 0);
+  }
+}
+
+@keyframes gamer-auto-shimmer {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  35%,
+  100% {
+    transform: translateX(280%) skewX(-18deg);
+  }
+}
+
+.animate-gamer-card {
+  animation: gamer-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-gamer-item {
+  animation: gamer-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-gamer-glow {
+  animation: gamer-glow-pulse 5s ease-in-out infinite;
+}
+
+.animate-avatar-pulse {
+  animation: gamer-avatar-pulse 3.2s ease-in-out infinite;
+}
+
+.gamer-rgb-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    #8b5cf6,
+    #ec4899,
+    #06b6d4,
+    #10b981,
+    #a855f7,
+    #8b5cf6
+  );
+  animation: gamer-spin-transform 3.5s linear infinite;
+  pointer-events: none;
+}
+
+.gamer-link-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.gamer-link-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.14),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  animation: gamer-auto-shimmer 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.gamer-link-shimmer:hover::after {
+  animation: gamer-shimmer 0.75s ease-out;
+}
+
+.gamer-link-spotlight {
+  background-image: radial-gradient(
+    180px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(255, 255, 255, 0.14),
+    transparent 70%
+  );
+}
+
+.gamer-particle {
+  position: absolute;
+  bottom: -16px;
+  border-radius: 9999px;
+  box-shadow: 0 0 10px currentColor, 0 0 20px currentColor;
+  animation: gamer-float-particle linear infinite;
+  pointer-events: none;
+}
+
+.gamer-scanline {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 36%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(192, 132, 252, 0.24),
+    rgba(34, 211, 238, 0.18),
+    transparent
+  );
+  animation: gamer-scanline 3.4s linear infinite;
+  pointer-events: none;
+}
+
+.gamer-ripple-dot {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(139, 92, 246, 0.25) 45%,
+    transparent 70%
+  );
+  pointer-events: none;
+  animation: gamer-ripple 0.65s ease-out forwards;
+}
+
+.gamer-glitch {
+  position: relative;
+  display: inline-block;
+}
+
+.gamer-glitch::before,
+.gamer-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gamer-glitch:hover::before {
+  opacity: 0.8;
+  color: #22d3ee;
+  animation: gamer-glitch-1 0.35s steps(2, end) infinite;
+}
+
+.gamer-glitch:hover::after {
+  opacity: 0.8;
+  color: #f472b6;
+  animation: gamer-glitch-2 0.35s steps(2, end) infinite;
+}

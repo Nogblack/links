@@ -16,6 +16,7 @@ create table if not exists public.profiles (
   display_name text not null default '',
   bio text not null default '',
   avatar_url text,
+  banner_url text,
   theme_preset text not null default 'violet',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -47,6 +48,7 @@ alter table public.profiles
   add column if not exists display_name text not null default '',
   add column if not exists bio text not null default '',
   add column if not exists avatar_url text,
+  add column if not exists banner_url text,
   add column if not exists theme_preset text not null default 'violet',
   add column if not exists created_at timestamptz not null default now(),
   add column if not exists updated_at timestamptz not null default now();
@@ -149,8 +151,14 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- ----------------------------------------------------------------------------
--- 3. Row Level Security (RLS)
+-- 3. Row Level Security (RLS) & Grants
 -- ----------------------------------------------------------------------------
+
+grant usage on schema public to anon, authenticated;
+grant select on table public.profiles to anon, authenticated;
+grant insert, update on table public.profiles to authenticated;
+grant select on table public.links to anon, authenticated;
+grant insert, update, delete on table public.links to authenticated;
 
 alter table public.profiles enable row level security;
 alter table public.links enable row level security;

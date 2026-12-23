@@ -1,27 +1,38 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { loginSchema } from "@/lib/validations";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
-import { GoogleAuthButton } from "@/components/auth/google-auth-button";
+
+const REMEMBER_EMAIL_KEY = "enlacebio_remember_email";
 
 export function LoginForm({ initialError }: { initialError?: string }) {
   const router = useRouter();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [remember, setRemember] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      const savedEmail = localStorage.getItem(REMEMBER_EMAIL_KEY);
+      if (savedEmail) {
+        setEmail(savedEmail);
+        setRemember(true);
+      }
+    } catch {
+      // Ignore storage access errors.
+    }
+  }, []);
 
   React.useEffect(() => {
     if (initialError === "auth_callback_failed") {
       toast.error("No se pudo completar la autenticación. Intenta de nuevo.");
+    } else if (initialError === "unauthorized") {
+      toast.error("Esta cuenta no tiene permiso para editar el panel.");
     }
   }, [initialError]);
 
@@ -49,6 +60,16 @@ export function LoginForm({ initialError }: { initialError?: string }) {
         return;
       }
 
+      try {
+        if (remember) {
+          localStorage.setItem(REMEMBER_EMAIL_KEY, parsed.data.email);
+        } else {
+          localStorage.removeItem(REMEMBER_EMAIL_KEY);
+        }
+      } catch {
+        // Ignore storage access errors.
+      }
+
       toast.success("Sesión iniciada");
       router.push("/dashboard");
       router.refresh();
@@ -60,59 +81,61 @@ export function LoginForm({ initialError }: { initialError?: string }) {
   };
 
   return (
-    <div className="space-y-5">
-      <GoogleAuthButton />
-
-      <div className="relative flex items-center">
-        <Separator className="flex-1" />
-        <span className="px-3 text-xs uppercase text-muted-foreground">
-          o con tu correo
-        </span>
-        <Separator className="flex-1" />
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="space-y-1">
+        <label htmlFor="email" className="sr-only">
+          Correo electrónico
+        </label>
+        <input
+          id="email"
+          type="email"
+          autoComplete="email"
+          placeholder="Correo electrónico"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          className="w-full bg-transparent py-2.5 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+        />
+        <div className="h-[2px] w-full rounded-full bg-gradient-to-r from-[#a855f7] via-[#6366f1] to-[#0095ff]" />
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="email">Correo electrónico</Label>
-          <Input
-            id="email"
-            type="email"
-            autoComplete="email"
-            placeholder="tu@correo.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
+      <div className="space-y-1">
+        <label htmlFor="password" className="sr-only">
+          Contraseña
+        </label>
+        <input
+          id="password"
+          type="password"
+          autoComplete="current-password"
+          placeholder="Contraseña"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          className="w-full bg-transparent py-2.5 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+        />
+        <div className="h-[2px] w-full rounded-full bg-gradient-to-r from-[#a855f7] via-[#6366f1] to-[#0095ff]" />
+      </div>
+
+      <div className="flex items-center justify-between pt-1">
+        <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-zinc-600 select-none dark:text-zinc-400">
+          <input
+            type="checkbox"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
+            className="size-3.5 rounded border-zinc-300 accent-[#7c3aed]"
           />
-        </div>
+          Recordar correo
+        </label>
+      </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="password">Contraseña</Label>
-          <Input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </div>
-
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading && <Loader2 className="size-4 animate-spin" />}
-          Iniciar sesión
-        </Button>
-      </form>
-
-      <p className="text-center text-sm text-muted-foreground">
-        ¿Aún no tienes cuenta?{" "}
-        <Link
-          href="/signup"
-          className="font-medium text-primary underline-offset-4 hover:underline"
-        >
-          Regístrate gratis
-        </Link>
-      </p>
-    </div>
+      <button
+        type="submit"
+        disabled={loading}
+        className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-gradient-to-r from-[#0095ff] via-[#5b5af7] to-[#b24bf3] text-sm font-semibold uppercase tracking-widest text-white shadow-md transition-all hover:opacity-95 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {loading && <Loader2 className="size-4 animate-spin" />}
+        Entrar
+      </button>
+    </form>
   );
 }

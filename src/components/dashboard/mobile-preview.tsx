@@ -5,6 +5,7 @@ import { THEME_PRESETS } from "@/lib/constants";
 import { cn, getInitials } from "@/lib/utils";
 import type { LinkItem, Profile } from "@/types/database";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { SocialIcon } from "@/components/social-icon";
 
 interface MobilePreviewProps {
   profile: Profile;
@@ -24,12 +25,30 @@ export function MobilePreview({ profile, links }: MobilePreviewProps) {
       <div className="mx-auto w-full max-w-[300px] rounded-[2.25rem] border-[6px] border-zinc-900 bg-background p-1.5 shadow-2xl dark:border-zinc-800">
         <div
           className={cn(
-            "min-h-[500px] max-h-[560px] overflow-y-auto rounded-[1.7rem] px-4 py-8 transition-colors",
+            "relative min-h-[500px] max-h-[560px] overflow-y-auto rounded-[1.7rem] pb-6 transition-colors",
             theme.bgClass
           )}
         >
-          <div className="flex flex-col items-center text-center">
-            <Avatar className={cn("size-20 ring-4", theme.ringClass)}>
+          {/* Banner */}
+          <div className={cn("relative h-24 w-full", theme.bannerGradient)}>
+            {profile.banner_url && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={profile.banner_url}
+                alt="Portada"
+                className="size-full object-cover"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+          </div>
+
+          <div className="flex flex-col items-center px-3.5 text-center">
+            <Avatar
+              className={cn(
+                "-mt-10 size-20 border-4 border-background ring-2",
+                theme.avatarRingClass
+              )}
+            >
               <AvatarImage
                 src={profile.avatar_url ?? undefined}
                 alt={profile.display_name || profile.username}
@@ -39,20 +58,25 @@ export function MobilePreview({ profile, links }: MobilePreviewProps) {
               </AvatarFallback>
             </Avatar>
 
-            <h3 className="mt-3 text-base font-bold leading-tight">
+            <h3 className="mt-2.5 text-base font-extrabold leading-tight">
               {profile.display_name || profile.username}
             </h3>
-            <p className={cn("mt-0.5 text-xs font-medium", theme.accentTextClass)}>
+            <span
+              className={cn(
+                "mt-1 inline-flex rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold",
+                theme.badgeClass
+              )}
+            >
               @{profile.username}
-            </p>
+            </span>
             {profile.bio && (
-              <p className="mt-2 line-clamp-3 text-xs text-muted-foreground">
+              <p className="mt-2 line-clamp-3 text-[11px] text-muted-foreground">
                 {profile.bio}
               </p>
             )}
           </div>
 
-          <div className="mt-6 space-y-2.5">
+          <div className="mt-4 space-y-2 px-3.5">
             {activeLinks.length === 0 ? (
               <p className="rounded-xl border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">
                 Tus enlaces activos aparecerán aquí.
@@ -62,11 +86,19 @@ export function MobilePreview({ profile, links }: MobilePreviewProps) {
                 <div
                   key={link.id}
                   className={cn(
-                    "flex items-center justify-between gap-2 rounded-xl border px-3.5 py-3 text-xs font-medium shadow-xs backdrop-blur-xs transition-all",
+                    "flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-xs font-semibold shadow-xs backdrop-blur-xs transition-all",
                     theme.cardClass
                   )}
                 >
-                  <span className="truncate">{link.title}</span>
+                  <span
+                    className={cn(
+                      "flex size-6 shrink-0 items-center justify-center rounded-md border",
+                      theme.iconBoxClass
+                    )}
+                  >
+                    <SocialIcon url={link.url} className="size-3.5" />
+                  </span>
+                  <span className="flex-1 truncate">{link.title}</span>
                   <ExternalLink className="size-3.5 shrink-0 opacity-60" />
                 </div>
               ))

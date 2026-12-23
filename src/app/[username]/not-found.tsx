@@ -10,16 +10,11 @@ export default function UserNotFound() {
       </div>
       <h1 className="text-3xl font-bold tracking-tight">Perfil no encontrado</h1>
       <p className="mt-2 max-w-md text-sm text-muted-foreground">
-        Este nombre de usuario aún no está registrado. ¿Quieres reclamarlo?
+        La página que buscas no existe o no está disponible.
       </p>
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <Button asChild>
-          <Link href="/signup">Crear mi página</Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link href="/">Volver al inicio</Link>
-        </Button>
-      </div>
+      <Button asChild className="mt-6">
+        <Link href="/">Volver al inicio</Link>
+      </Button>
     </main>
   );
 }

@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import { BarChart3, Eye, Link2, User } from "lucide-react";
-import { formatClickCount } from "@/lib/utils";
 import type { LinkItem, Profile } from "@/types/database";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AnimatedCounter } from "@/components/dashboard/animated-counter";
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { LinksManager } from "@/components/dashboard/links-manager";
 import { MobilePreview } from "@/components/dashboard/mobile-preview";
@@ -44,8 +44,8 @@ export function DashboardShell({
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Clicks totales</p>
-              <p className="text-2xl font-bold leading-tight">
-                {formatClickCount(totalClicks)}
+              <p className="text-2xl font-bold leading-tight tabular-nums">
+                <AnimatedCounter value={totalClicks} />
               </p>
             </div>
           </div>
@@ -56,8 +56,8 @@ export function DashboardShell({
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Enlaces activos</p>
-              <p className="text-2xl font-bold leading-tight">
-                {activeCount}
+              <p className="text-2xl font-bold leading-tight tabular-nums">
+                <AnimatedCounter value={activeCount} />
                 <span className="ml-1 text-sm font-normal text-muted-foreground">
                   / {links.length}
                 </span>

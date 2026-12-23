@@ -6,6 +6,7 @@ export interface Profile {
   display_name: string;
   bio: string;
   avatar_url: string | null;
+  banner_url: string | null;
   theme_preset: ThemePreset;
   created_at: string;
   updated_at: string;

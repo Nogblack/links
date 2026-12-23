@@ -3,7 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ALLOWED_AVATAR_TYPES, AVATAR_MAX_BYTES } from "@/lib/constants";
+import { isAllowedAdmin } from "@/lib/auth";
+import {
+  ALLOWED_AVATAR_TYPES,
+  AVATAR_MAX_BYTES,
+  BANNER_MAX_BYTES,
+} from "@/lib/constants";
 import {
   linkSchema,
   profileSchema,
@@ -26,7 +31,7 @@ async function requireAuth() {
     error,
   } = await supabase.auth.getUser();
 
-  if (error || !user) {
+  if (error || !user || !isAllowedAdmin(user)) {
     return { supabase, user: null };
   }
   return { supabase, user };
@@ -88,6 +93,7 @@ export async function updateProfileAction(input: {
     };
   }
 
+  revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath(`/${parsed.data.username}`);
   if (currentProfile?.username && currentProfile.username !== parsed.data.username) {
@@ -166,12 +172,118 @@ export async function uploadAvatarAction(
     };
   }
 
+  revalidatePath("/");
   revalidatePath("/dashboard");
   if (profile?.username) {
     revalidatePath(`/${profile.username}`);
   }
 
   return { success: true, data: { avatar_url: avatarUrl } };
+}
+
+export async function uploadBannerAction(
+  formData: FormData
+): Promise<ActionResult<{ banner_url: string }>> {
+  const { supabase, user } = await requireAuth();
+  if (!user) {
+    return { success: false, error: "Debes iniciar sesión para subir imágenes." };
+  }
+
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { success: false, error: "Selecciona una imagen válida." };
+  }
+
+  if (
+    !ALLOWED_AVATAR_TYPES.includes(
+      file.type as (typeof ALLOWED_AVATAR_TYPES)[number]
+    )
+  ) {
+    return {
+      success: false,
+      error: "Formato no soportado. Usa JPG, PNG, WebP o GIF.",
+    };
+  }
+
+  if (file.size > BANNER_MAX_BYTES) {
+    return {
+      success: false,
+      error: "La portada supera el límite de 4 MB.",
+    };
+  }
+
+  const extension = EXTENSION_BY_MIME[file.type] ?? "png";
+  const filePath = `${user.id}/banner-${Date.now()}.${extension}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from("avatars")
+    .upload(filePath, file, {
+      contentType: file.type,
+      cacheControl: "3600",
+      upsert: true,
+    });
+
+  if (uploadError) {
+    return {
+      success: false,
+      error: "No se pudo subir la portada. Verifica el bucket 'avatars' en Supabase.",
+    };
+  }
+
+  const { data: publicUrlData } = supabase.storage
+    .from("avatars")
+    .getPublicUrl(filePath);
+
+  const bannerUrl = publicUrlData.publicUrl;
+
+  const { data: profile, error: updateError } = await supabase
+    .from("profiles")
+    .update({ banner_url: bannerUrl })
+    .eq("id", user.id)
+    .select("username")
+    .single();
+
+  if (updateError) {
+    return {
+      success: false,
+      error:
+        "La portada se subió, pero falta la columna banner_url en profiles. Ejecuta supabase/schema.sql.",
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/dashboard");
+  if (profile?.username) {
+    revalidatePath(`/${profile.username}`);
+  }
+
+  return { success: true, data: { banner_url: bannerUrl } };
+}
+
+export async function removeBannerAction(): Promise<ActionResult> {
+  const { supabase, user } = await requireAuth();
+  if (!user) {
+    return { success: false, error: "Debes iniciar sesión para continuar." };
+  }
+
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .update({ banner_url: null })
+    .eq("id", user.id)
+    .select("username")
+    .single();
+
+  if (error) {
+    return { success: false, error: "No se pudo quitar la portada." };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/dashboard");
+  if (profile?.username) {
+    revalidatePath(`/${profile.username}`);
+  }
+
+  return { success: true };
 }
 
 export async function createLinkAction(input: {
@@ -224,6 +336,7 @@ export async function createLinkAction(input: {
     .eq("id", user.id)
     .maybeSingle();
 
+  revalidatePath("/");
   revalidatePath("/dashboard");
   if (profile?.username) {
     revalidatePath(`/${profile.username}`);
@@ -276,6 +389,7 @@ export async function updateLinkAction(
     .eq("id", user.id)
     .maybeSingle();
 
+  revalidatePath("/");
   revalidatePath("/dashboard");
   if (profile?.username) {
     revalidatePath(`/${profile.username}`);
@@ -314,6 +428,7 @@ export async function toggleLinkActiveAction(
     .eq("id", user.id)
     .maybeSingle();
 
+  revalidatePath("/");
   revalidatePath("/dashboard");
   if (profile?.username) {
     revalidatePath(`/${profile.username}`);
@@ -349,6 +464,7 @@ export async function deleteLinkAction(linkId: string): Promise<ActionResult> {
     .eq("id", user.id)
     .maybeSingle();
 
+  revalidatePath("/");
   revalidatePath("/dashboard");
   if (profile?.username) {
     revalidatePath(`/${profile.username}`);
@@ -389,6 +505,7 @@ export async function reorderLinksAction(
     .eq("id", user.id)
     .maybeSingle();
 
+  revalidatePath("/");
   revalidatePath("/dashboard");
   if (profile?.username) {
     revalidatePath(`/${profile.username}`);

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Copy, ExternalLink, Link2, LogOut } from "lucide-react";
+import { Check, Copy, ExternalLink, LogOut } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 import { signOutAction } from "@/app/dashboard/actions";
@@ -16,7 +16,7 @@ export function DashboardHeader({ username }: DashboardHeaderProps) {
   const [copied, setCopied] = React.useState(false);
 
   const handleCopyLink = async () => {
-    const publicUrl = `${window.location.origin}/${username}`;
+    const publicUrl = `${window.location.origin}/`;
     try {
       await navigator.clipboard.writeText(publicUrl);
       setCopied(true);
@@ -32,11 +32,14 @@ export function DashboardHeader({ username }: DashboardHeaderProps) {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link
           href="/dashboard"
-          className="flex items-center gap-2 text-base font-bold tracking-tight"
+          className="flex items-center gap-2.5 text-base font-bold tracking-tight"
         >
-          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-            <Link2 className="size-4" />
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo.png"
+            alt="EnlaceBio logo"
+            className="size-9 rounded-full object-cover ring-2 ring-primary/40 shadow-sm"
+          />
           <span className="hidden sm:inline">EnlaceBio</span>
         </Link>
 
@@ -57,7 +60,7 @@ export function DashboardHeader({ username }: DashboardHeaderProps) {
           </Button>
 
           <Button asChild variant="secondary" size="sm">
-            <Link href={`/${username}`} target="_blank" rel="noopener noreferrer">
+            <Link href="/" target="_blank" rel="noopener noreferrer">
               <ExternalLink className="size-3.5" />
               <span className="hidden sm:inline">Ver página</span>
             </Link>

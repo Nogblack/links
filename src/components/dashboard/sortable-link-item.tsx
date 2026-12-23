@@ -13,6 +13,7 @@ import { cn, formatClickCount, getHostname } from "@/lib/utils";
 import type { LinkItem } from "@/types/database";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SocialIcon } from "@/components/social-icon";
 import { Switch } from "@/components/ui/switch";
 
 interface SortableLinkItemProps {
@@ -47,8 +48,9 @@ export function SortableLinkItem({
       ref={setNodeRef}
       style={style}
       className={cn(
-        "group flex items-center gap-3 rounded-xl border bg-card p-3.5 shadow-xs transition-all",
-        isDragging && "z-10 scale-[1.01] border-primary shadow-lg opacity-95",
+        "group flex items-center gap-3 rounded-xl border bg-card p-3.5 shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md",
+        isDragging &&
+          "z-20 scale-[1.03] border-primary bg-card shadow-[0_0_28px_rgba(139,92,246,0.45)] ring-2 ring-primary/50 opacity-95",
         !link.is_active && "opacity-65"
       )}
     >
@@ -61,6 +63,10 @@ export function SortableLinkItem({
       >
         <GripVertical className="size-4" />
       </button>
+
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-muted/40 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3">
+        <SocialIcon url={link.url} className="size-4" />
+      </div>
 
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
